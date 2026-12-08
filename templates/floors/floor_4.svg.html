@@ -1,0 +1,100 @@
+<!-- FOURTH FLOOR ORIGINAL ARCHITECTURE PRESERVED -->
+<svg id="svg-floor-4" class="floor-svg floor-svg-4" xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1400 1100" role="img" aria-label="Dental Hospital Fourth Floor Map">
+
+  <path class="mint" d="M70 70H520V360H70Z"/>
+  <path class="lavender" d="M70 360H520V650H70Z"/>
+  <path class="lime" d="M70 650H400V1050H70Z"/>
+  <path class="lime" d="M520 800H1010V1050H400V800Z"/>
+  <path class="lime" d="M610 70H1010V800H770V650H610Z"/>
+  <path class="corridor" d="M520 70H610V800H520Z"/>
+  <path class="blue" d="M1010 70H1300V800H1330V920H1170V850H1010Z"/>
+  <path class="nac" d="M1010 850H1170V1050H1010Z"/>
+  <path class="lavender" d="M1170 920H1240V1050H1170Z"/>
+  <path class="blue" d="M1240 920H1330V1050H1240Z"/>
+
+  <path class="wall" d="M70 70H1010H1300V800H1330V1050H70V70Z"/>
+  <path class="wall" d="M70 360H520M70 650H520M400 650V800H520V1050"/>
+  <path class="wall" d="M520 70V650M520 800V1050"/>
+  <path class="wall" d="M610 70V650"/>
+  <path class="wall" d="M1010 70V850H1170V920H1330"/>
+  <path class="wall" d="M1010 850V1050M1170 850V1050M1240 920V1050"/>
+
+  <!-- STAIRCASES -->
+  <g class="stairs">
+    <rect x="400" y="650" width="120" height="150" fill="#e8f4ff" stroke="#102949" stroke-width="7"/>
+    <rect x="610" y="650" width="160" height="150" fill="#e8f4ff" stroke="#102949" stroke-width="7"/>
+    <rect x="1240" y="920" width="90" height="130" fill="#e8f4ff" stroke="#102949" stroke-width="7"/>
+    <g id="floor4-treads"></g>
+  </g>
+
+  <!-- ORIGINAL DOORS -->
+  <g aria-label="Original doors">
+    <path class="door" d="M520 300V348H472A48 48 0 0 1 520 300Z"/>
+    <path class="door" d="M520 565V613H472A48 48 0 0 1 520 565Z"/>
+    <path class="door" d="M520 800V848H472A48 48 0 0 1 520 800Z"/>
+    <path class="door" d="M1010 800V848H962A48 48 0 0 1 1010 800Z"/>
+  </g>
+
+  <!-- PROPOSED FACILITY DOORS FOR DEMO -->
+  <g aria-label="Proposed doors">
+    <path d="M1090 850V894" stroke="white" stroke-width="10" fill="none"/>
+    <path d="M1090 894A44 44 0 0 0 1134 850" stroke="#aa741b" stroke-width="2.5" fill="none"/>
+    <path d="M1183 920H1227" stroke="white" stroke-width="10" fill="none"/>
+    <path d="M1183 920V964A44 44 0 0 0 1227 920" stroke="#aa741b" stroke-width="2.5" fill="none"/>
+    <path d="M1263 920H1307" stroke="white" stroke-width="10" fill="none"/>
+    <path d="M1263 920V964A44 44 0 0 0 1307 920" stroke="#aa741b" stroke-width="2.5" fill="none"/>
+  </g>
+
+  <!-- ORIGINAL LABELS -->
+  <g>
+    <text x="295" y="170" class="room">
+      <tspan x="295">DEPARTMENT OF</tspan>
+      <tspan x="295" dy="38">COMMUNITY</tspan>
+      <tspan x="295" dy="38">DENTISTRY –</tspan>
+      <tspan x="295" dy="38">UG SECTION</tspan>
+    </text>
+
+    <text x="295" y="460" class="room">
+      <tspan x="295">DEPARTMENT OF</tspan>
+      <tspan x="295" dy="38">COMMUNITY</tspan>
+      <tspan x="295" dy="38">DENTISTRY –</tspan>
+      <tspan x="295" dy="38">PG SECTION</tspan>
+    </text>
+
+    <text x="285" y="850" class="room">
+      <tspan x="285">DEPARTMENT OF</tspan>
+      <tspan x="285" dy="38">ORAL PATHOLOGY</tspan>
+    </text>
+
+    <text x="810" y="330" class="room">
+      <tspan x="810">DEPARTMENT OF</tspan>
+      <tspan x="810" dy="38">ORAL PATHOLOGY</tspan>
+    </text>
+
+    <text transform="translate(565 510) rotate(-90)" class="room">CORRIDOR</text>
+    <text transform="translate(1160 480) rotate(-90)" class="room">CORRIDOR</text>
+
+    <rect class="label-bg" x="409" y="710" width="102" height="30"/>
+    <text x="460" y="731" class="small">STAIRCASE</text>
+
+    <rect class="label-bg" x="628" y="710" width="124" height="30"/>
+    <text x="690" y="731" class="small">STAIRCASE</text>
+
+    <text x="1090" y="956" class="room">NAC</text>
+    <text x="1205" y="992" class="small">LIFT</text>
+
+    <rect class="label-bg" x="1247" y="975" width="76" height="29"/>
+    <text x="1285" y="995" class="tiny" textLength="68" lengthAdjust="spacingAndGlyphs">STAIRCASE</text>
+  </g>
+
+  <!-- NAVIGATION LAYER -->
+  <g class="route-layer">
+    <polyline class="route-line" id="route-4"/>
+    <g id="routeArrows-4"></g>
+    <circle id="startMarker-4" class="marker start-marker" r="13" opacity="0"/>
+    <text id="startLabel-4" class="marker-text marker-start-text" opacity="0">START</text>
+    <circle id="endMarker-4" class="marker end-marker" r="13" opacity="0"/>
+    <text id="endLabel-4" class="marker-text marker-end-text" opacity="0">DESTINATION</text>
+  </g>
+</svg>
