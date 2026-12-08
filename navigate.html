@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Dental Hospital - Indoor Navigation & Live Compass{% endblock %}
+
+{% block content %}
+<!-- Automatic Selected Destination Banner -->
+<div id="selectedDestBanner" class="selected-dest-banner" style="display: none;">
+  <div>
+    <strong data-i18n="selectedDestPrefix">Selected Destination:</strong>
+    <span id="selectedDestText" style="font-weight: 800; color: #084388; margin-left: 4px;"></span>
+  </div>
+  <span class="muted" style="font-size: 0.85rem;" data-i18n="changeInDropdown">
+    You can change the destination anytime below.
+  </span>
+</div>
+
+<!-- Navigation Controls -->
+<section class="card">
+  <div class="controls-grid">
+    <div class="field">
+      <label for="startFloor" data-i18n="startFloorLabel">Starting Floor</label>
+      <select id="startFloor"></select>
+    </div>
+
+    <div class="field">
+      <label for="startLoc" data-i18n="startLocLabel">Starting Point</label>
+      <select id="startLoc"></select>
+    </div>
+
+    <div class="field">
+      <label for="endFloor" data-i18n="destFloorLabel">Destination Floor</label>
+      <select id="endFloor"></select>
+    </div>
+
+    <div class="field">
+      <label for="endLoc" data-i18n="destLocLabel">Destination</label>
+      <select id="endLoc"></select>
+    </div>
+
+    <div class="field">
+      <label for="travelMode" data-i18n="modeLabel">Floor-to-Floor Preference</label>
+      <select id="travelMode">
+        <option value="any" data-i18n="modeAny">Fastest (Lift or Staircase)</option>
+        <option value="lift" data-i18n="modeLift">Lift Only (Elderly / Wheelchair)</option>
+        <option value="staircase" data-i18n="modeStair">Staircase Only</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="control-buttons">
+    <button type="button" id="showRouteButton" class="btn btn-primary" data-i18n="showRouteBtn">Show Route</button>
+    <button type="button" id="returnButton" class="btn btn-success" disabled data-i18n="returnBtn">Return to Source</button>
+    <button type="button" id="clearButton" class="btn btn-muted" data-i18n="clearBtn">Clear Route</button>
+  </div>
+
+  <div id="routeMessage" class="status-banner" data-i18n="defaultMsg">
+    Select your starting point and destination, then click Show Route.
+  </div>
+</section>
+
+<!-- Floor Switcher Tabs -->
+<div class="floor-tabs" role="tablist">
+  {% for fid in ["0", "1", "2", "3", "4"] %}
+  <button type="button" class="floor-tab {% if initial_state.viewFloor == fid %}active{% endif %}" data-floor="{{ fid }}">
+    <span class="tab-floor-label" data-floor-id="{{ fid }}">{{ floors[fid].name_en }}</span>
+  </button>
+  {% endfor %}
+</div>
+
+<!-- Main Workspace: Step-by-Step Directions LEFT, Compass + Map RIGHT -->
+<div class="nav-workspace">
+  <!-- RIGHT: LIVE COMPASS & FLOOR MAP -->
+  <div class="right-column">
+    <!-- Live Phone Compass Card -->
+    <section class="card compass-card">
+      <h2 class="card-title" data-i18n="compassTitle">Live Phone Compass & Direction Guidance</h2>
+      <p class="muted" style="font-size: 0.86rem; margin-top: 0;" data-i18n="compassSub">Helps you face the right direction along the active route segment.</p>
+      <div id="posModeBadge" style="font-size: 0.78rem; font-weight: 700; color: #0d5db8; margin-bottom: 10px;" data-i18n="posBadgeLabel">Mode: Compass Facing-Direction Guidance (Not Confirmed Position Tracking)</div>
+      <div id="compassAlert" class="compass-alert neutral" data-i18n="compassStatusWaiting">Start a route and enable the compass to check your facing direction.</div>
+      <div class="compass-visual">
+        <div class="compass-dial" aria-label="Live compass dial">
+          <span class="compass-cardinal n">N</span><span class="compass-cardinal e">E</span><span class="compass-cardinal s">S</span><span class="compass-cardinal w">W</span>
+          <div id="compassTargetMarker" class="compass-target-marker" style="display: none;"></div>
+          <div id="compassNeedle" class="compass-needle"><div class="needle-north"></div><div class="needle-south"></div></div>
+          <div class="compass-center-dot"></div>
+        </div>
+        <div class="compass-readout">
+          <div><span class="muted" data-i18n="compassPhoneHeading">Phone Facing</span>:<br><strong id="phoneHeadingText">—</strong></div>
+          <div><span class="muted" data-i18n="compassRouteHeading">Required Route Direction</span>:<br><strong id="routeHeadingText">—</strong></div>
+          <div><span class="muted" data-i18n="compassDiff">Alignment</span>:<br><strong id="headingDiffText">—</strong></div>
+        </div>
+      </div>
+      <div class="control-buttons" style="margin-top: 6px;">
+        <button type="button" id="enableCompassBtn" class="btn btn-primary" style="flex: 1;" data-i18n="enableCompassBtn">Enable Phone Compass</button>
+        <button type="button" id="voiceToggleBtn" class="btn btn-secondary" data-i18n="voiceToggleOff">Voice Guidance: OFF</button>
+      </div>
+      <div class="compass-settings">
+        <label><span data-i18n="compassToleranceLabel">Allowed Angle Tolerance</span><strong id="toleranceValue">30°</strong></label>
+        <input type="range" id="toleranceSlider" min="15" max="60" value="30">
+        <label><span data-i18n="compassCalibLabel">Building North Offset (Calibration)</span><strong id="calibrationValue">0°</strong></label>
+        <input type="range" id="calibrationSlider" min="0" max="359" value="0">
+        <label><span data-i18n="compassSimLabel">Desktop / Demo Compass Tester (when phone sensor unavailable)</span><strong id="simHeadingValue">0°</strong></label>
+        <input type="range" id="simHeadingSlider" min="0" max="359" value="0">
+      </div>
+      <div class="disclaimer-note" style="margin-top: 12px;">
+        <strong data-i18n="compassLimitationTitle">Compass Accuracy & Indoor Positioning Note</strong>
+        <p style="margin: 4px 0 8px;" data-i18n="compassLimitationBody">A phone compass measures which way your phone is facing — it does NOT track your exact indoor position...</p>
+        <button type="button" id="simOffRouteBtn" class="btn btn-secondary" style="padding: 7px 11px; font-size: 0.82rem;" disabled data-i18n="simOffRouteBtn">Simulate BLE Off-Route Test</button>
+      </div>
+    </section>
+
+    <!-- FLOOR MAP -->
+    <section class="map-wrapper">
+      <div style="margin-bottom: 10px;">
+        <h2 id="activeFloorHeading" style="margin: 0; font-size: 1.15rem; color: #084388;">
+          {{ floors[initial_state.viewFloor].name_en }}
+        </h2>
+        <p id="activeFloorSubtitle" class="muted" style="margin: 2px 0 0; font-size: 0.86rem;">
+          {{ floors[initial_state.viewFloor].subtitle_en }}
+        </p>
+      </div>
+
+      <!-- Floor-to-Floor Transfer Banner -->
+      <div id="transferBanner" class="transfer-card" style="display: none;"></div>
+
+      <div class="map-scroll">
+        <div class="floor-panel {% if initial_state.viewFloor == '0' %}active{% endif %}" data-floor="0">{% include "floors/floor_0.svg.html" %}</div>
+        <div class="floor-panel {% if initial_state.viewFloor == '1' %}active{% endif %}" data-floor="1">{% include "floors/floor_1.svg.html" %}</div>
+        <div class="floor-panel {% if initial_state.viewFloor == '2' %}active{% endif %}" data-floor="2">{% include "floors/floor_2.svg.html" %}</div>
+        <div class="floor-panel {% if initial_state.viewFloor == '3' %}active{% endif %}" data-floor="3">{% include "floors/floor_3.svg.html" %}</div>
+        <div class="floor-panel {% if initial_state.viewFloor == '4' %}active{% endif %}" data-floor="4">{% include "floors/floor_4.svg.html" %}</div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot green"></i> <span data-i18n="legendStart">Starting point (Green)</span></span>
+        <span><i class="dot red"></i> <span data-i18n="legendEnd">Destination (Red)</span></span>
+        <span><i class="dot blue"></i> <span data-i18n="legendRoute">Walking route (Blue)</span></span>
+        <span><i class="dot" style="background:#ff2d55;"></i> <span data-i18n="legendPos">Your position (Pulsating)</span></span>
+      </div>
+
+      <div class="arch-notes">
+        <strong data-i18n="archNotesTitle">Floor Architecture & Verification Notes</strong>
+        <ul id="archNotesList"></ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- LEFT: STEP-BY-STEP WALKING DIRECTIONS -->
+  <section class="steps-panel">
+    <!-- Step-by-Step Directions Card -->
+    <section class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <h2 class="card-title" style="margin: 0;" data-i18n="stepsTitle">Step-by-Step Walking Directions</h2>
+        <span id="activeStepBadge" class="floor-pill" style="font-size: 0.78rem;">—</span>
+      </div>
+
+      <div class="control-buttons" style="margin-top: 10px;">
+        <button type="button" id="prevStepBtn" class="btn btn-secondary" disabled data-i18n="prevStepBtn">Previous Step</button>
+        <button type="button" id="nextStepBtn" class="btn btn-secondary" disabled data-i18n="nextStepBtn">Next Step</button>
+      </div>
+
+      <ol id="stepsList" class="steps-list">
+        <li class="muted" data-i18n="noStepsYet">Show a route to see turn-by-turn walking directions and compass guidance.</li>
+      </ol>
+    </section>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.HOSPITAL_DATA = {
+    floors: {{ floors | tojson }},
+    floor_graphs: {{ floor_graphs | tojson }}
+  };
+  window.INITIAL_NAV_STATE = {{ initial_state | tojson }};
+
+  window.addEventListener("dh:langchange", () => {
+    const isKn = window.currentLang === "kn";
+    document.querySelectorAll(".tab-floor-label").forEach((el) => {
+      const f = window.HOSPITAL_DATA.floors[el.dataset.floorId];
+      if (f) el.textContent = isKn ? f.name_kn : f.name_en;
+    });
+  });
+</script>
+<script src="{{ url_for('static', filename='js/compass.js') }}"></script>
+<script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
+{% endblock %}

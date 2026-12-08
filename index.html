@@ -1,0 +1,405 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dental Hospital | Smart Indoor Navigation{% endblock %}
+
+{% block content %}
+
+<!-- =========================================================
+   DENTAL HOSPITAL HERO — Full-screen creative banner
+   ========================================================= -->
+<section class="dental-hero">
+  <div class="hero-shape-1"></div>
+  <div class="hero-shape-2"></div>
+  <div class="hero-shape-3"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      <span data-i18n="heroBadge">K.V.G. Dental College &amp; Hospital — Patient Wayfinding</span>
+    </div>
+
+    <h1 data-i18n="heroTitle">Healthy Smiles Start Here</h1>
+
+    <p data-i18n="heroDesc">
+      Navigate our 5-floor dental hospital with ease. Find departments, get turn-by-turn walking directions,
+      and receive expert dental health guidance — all in one place.
+    </p>
+
+    <div class="hero-actions">
+      <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('symptomInput').scrollIntoView({behavior:'smooth'});" data-i18n="findDeptBtn">Find My Department</button>
+      <a href="/navigate" class="btn btn-outline btn-lg" data-i18n="exploreMaps">Explore Floor Maps</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-number">5</span>
+        <span class="stat-label">Floors</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">15+</span>
+        <span class="stat-label">Departments</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">2</span>
+        <span class="stat-label">Languages</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">24/7</span>
+        <span class="stat-label">Wayfinding</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="molar-icon">🦷</div>
+    <div class="tooth-brush-icon">🪥</div>
+    <div class="dental-cross">+</div>
+  </div>
+</section>
+
+<!-- SEARCH SECTION -->
+<section class="home-search-section">
+  <div class="home-section-heading">
+    <span class="section-kicker">SMART DEPARTMENT FINDER</span>
+    <h2>How can we help you?</h2>
+    <p>Search your concern or choose an example below.</p>
+  </div>
+
+  <form id="symptomForm" class="symptom-form home-search-form">
+    <span class="search-icon">⌕</span>
+    <input
+      type="text"
+      id="symptomInput"
+      class="symptom-input"
+      data-i18n-placeholder="symptomPlaceholder"
+      placeholder="e.g., Tooth pain, Tooth alignment concern..."
+      autocomplete="off"
+    >
+    <button type="submit" class="btn btn-primary" data-i18n="findDeptBtn">
+      Suggest Department
+    </button>
+  </form>
+
+  <div class="chip-row home-example-row">
+    <span class="chip-label" data-i18n="quickExamples">Quick examples:</span>
+    <button type="button" class="chip example-chip" data-query="Tooth pain" data-i18n="exToothPain">Tooth pain</button>
+    <button type="button" class="chip example-chip" data-query="Tooth alignment concern" data-i18n="exAlignment">Tooth alignment concern</button>
+    <button type="button" class="chip example-chip" data-query="Gum-related concern" data-i18n="exGum">Gum-related concern</button>
+    <button type="button" class="chip example-chip" data-query="Oral examination" data-i18n="exExam">Oral examination</button>
+    <button type="button" class="chip example-chip" data-query="Dental consultation" data-i18n="exConsult">Dental consultation</button>
+    <button type="button" class="chip example-chip" data-query="Child dental care" data-i18n="exChild">Child dental care</button>
+    <button type="button" class="chip example-chip" data-query="X-Ray" data-i18n="exXray">X-Ray</button>
+    <button type="button" class="chip example-chip" data-query="Dentures / Crown" data-i18n="exDenture">Dentures / Crown</button>
+  </div>
+
+  <div id="suggestionResult" class="suggestion-box home-suggestion" style="display:none;"></div>
+</section>
+
+<!-- FLOOR DIRECTORY -->
+<section class="home-directory-section">
+  <div class="home-section-heading">
+    <span class="section-kicker">EXPLORE THE HOSPITAL</span>
+    <h2 data-i18n="directoryTitle">All Five Hospital Floors</h2>
+    <p data-i18n="directoryDesc">
+      Select any department or facility directly to open its floor map with destination pre-selected.
+    </p>
+  </div>
+
+  <div class="floors-grid home-floors-grid" id="floorsDirectory">
+    {% for fid in ["0", "1", "2", "3", "4"] %}
+    {% set floor = floors[fid] %}
+    {% set fgraph = floor_graphs[fid] %}
+
+    <article class="floor-dir-card home-floor-card">
+      <div class="floor-card-header">
+        <span class="floor-badge">0{{ loop.index }}</span>
+        <span class="floor-icon">🏥</span>
+      </div>
+
+      <h3 class="dir-floor-name" data-floor-id="{{ fid }}">
+        {{ floor.name_en }}
+      </h3>
+
+      <p class="muted dir-floor-sub home-floor-sub" data-floor-id="{{ fid }}">
+        {{ floor.subtitle_en }}
+      </p>
+
+      <div class="home-floor-divider"></div>
+
+      <div class="dept-link-list">
+        {% for item in fgraph.selectable %}
+        {% if item.id not in (fgraph.unconnected_nodes or []) %}
+        {% set node = fgraph.nodes[item.id] %}
+
+        <button
+          type="button"
+          class="dept-quick-btn"
+          data-floor="{{ fid }}"
+          data-node="{{ item.id }}"
+          data-en="{{ node.en }}"
+          data-kn="{{ node.kn }}"
+        >{{ node.en }}</button>
+
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      <a
+        href="/navigate?viewFloor={{ fid }}"
+        class="btn btn-secondary home-floor-button"
+        data-i18n="openFloorMap"
+      >Open Floor Map →</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- =========================================================
+   HEALTHCARE TIPS — Collapsible Dental Health Section
+   ========================================================= -->
+<section class="healthcare-section">
+  <div class="healthcare-header" onclick="toggleHealthcare()">
+    <span class="healthcare-kicker">DENTAL CARE</span>
+    <h2>Oral Health Tips for You</h2>
+    <span class="healthcare-toggle" id="healthcareToggle">▼</span>
+  </div>
+  <div class="healthcare-content" id="healthcareContent">
+    <p class="healthcare-desc">Simple daily habits for a healthier, brighter smile.</p>
+    <div class="tips-grid">
+      <article class="tip-card">
+        <div class="tip-icon">🪥</div>
+        <h3>Brush Twice Daily</h3>
+        <p>Use fluoride toothpaste and brush for at least 2 minutes, morning and night.</p>
+      </article>
+      <article class="tip-card">
+        <div class="tip-icon">🦷</div>
+        <h3>Floss Every Day</h3>
+        <p>Clean between your teeth to remove plaque where your brush can't reach.</p>
+      </article>
+      <article class="tip-card">
+        <div class="tip-icon">🥤</div>
+        <h3>Limit Sugary Drinks</h3>
+        <p>Reduce soda and juice to protect your enamel from decay.</p>
+      </article>
+      <article class="tip-card">
+        <div class="tip-icon">👅</div>
+        <h3>Clean Your Tongue</h3>
+        <p>Use a tongue scraper to reduce bacteria and prevent bad breath.</p>
+      </article>
+      <article class="tip-card">
+        <div class="tip-icon">🍎</div>
+        <h3>Eat Tooth-Friendly Foods</h3>
+        <p>Crunchy fruits and vegetables help clean teeth naturally.</p>
+      </article>
+      <article class="tip-card">
+        <div class="tip-icon">🏥</div>
+        <h3>Regular Check-ups</h3>
+        <p>Visit K.V.G. Dental College every 6 months for professional cleaning.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+   EMERGENCY & CONTACT — Bottom banner
+   ========================================================= -->
+<section class="home-bottom-banner">
+  <div>
+    <span class="kicker">EMERGENCY</span>
+    <h2>Need Immediate Dental Care?</h2>
+    <p>Visit our Ground Floor Reception for walk-in emergencies and urgent dental assistance.</p>
+  </div>
+  <a href="/navigate?destFloor=0&dest=newReception" class="btn btn-primary btn-lg">Go to Reception</a>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const FLOORS_META = {{ floors | tojson }};
+  let lastSuggestion = null;
+
+  const form = document.getElementById("symptomForm");
+  const input = document.getElementById("symptomInput");
+  const box = document.getElementById("suggestionResult");
+
+  function goToNavigation(floorId, nodeId) {
+    try {
+      sessionStorage.setItem(
+        "dh_destination",
+        JSON.stringify({
+          floor: String(floorId),
+          node: String(nodeId)
+        })
+      );
+    } catch (_) {}
+
+    window.location.href =
+      `/navigate?destFloor=${encodeURIComponent(floorId)}&dest=${encodeURIComponent(nodeId)}`;
+  }
+
+  function renderSuggestion(data) {
+    lastSuggestion = data;
+    if (!data) return;
+
+    box.style.display = "block";
+    const isKn = window.currentLang === "kn";
+
+    if (!data.matched) {
+      box.className = "suggestion-box warning home-suggestion";
+
+      const msg = isKn
+        ? (data.message_kn || "ದಯವಿಟ್ಟು ಸ್ವಾಗತ ಕೇಂದ್ರವನ್ನು ಸಂಪರ್ಕಿಸಿ.")
+        : (data.message_en || "Please ask Reception for assistance.");
+
+      box.innerHTML = `
+        <p style="margin: 0 0 12px; font-weight: 700;">${msg}</p>
+        <button type="button" class="btn btn-primary" id="fallbackReceptionBtn">
+          ${window.t("goToReceptionBtn")}
+        </button>
+      `;
+
+      document.getElementById("fallbackReceptionBtn").addEventListener("click", () => {
+        goToNavigation(
+          data.fallback_floor || "0",
+          data.fallback_node || "newReception"
+        );
+      });
+
+      return;
+    }
+
+    box.className = "suggestion-box home-suggestion";
+
+    const deptName = isKn ? data.department_kn : data.department_en;
+    const floorName = isKn ? data.floor_name_kn : data.floor_name_en;
+    const reason = isKn ? data.reason_kn : data.reason_en;
+    const disclaimer = isKn ? data.disclaimer_kn : data.disclaimer_en;
+
+    box.innerHTML = `
+      <div class="suggestion-header">
+        <div>
+          <div style="font-size:0.84rem;font-weight:700;color:#556c86;">
+            ${window.t("suggestedDeptTitle")}
+          </div>
+          <h2 style="margin:4px 0;color:#084388;">${deptName}</h2>
+        </div>
+        <span class="floor-pill">${floorName}</span>
+      </div>
+
+      <p style="margin:8px 0;">${reason}</p>
+      <div class="disclaimer-note">${disclaimer}</div>
+
+      <div style="margin-top:14px;">
+        <button type="button" class="btn btn-success" id="confirmNavigateBtn">
+          ${window.t("confirmNavigateBtn")} →
+        </button>
+      </div>
+    `;
+
+    document.getElementById("confirmNavigateBtn").addEventListener("click", () => {
+      goToNavigation(data.floor, data.node_id);
+    });
+  }
+
+  async function submitConcern(text) {
+    const query = (text || "").trim();
+
+    if (!query) {
+      renderSuggestion({
+        matched: false,
+        message_en: "Please enter a dental concern or service requirement.",
+        message_kn: "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಹಲ್ಲಿನ ಸಮಸ್ಯೆ ಅಥವಾ ಬೇಕಾದ ಸೇವೆಯನ್ನು ನಮೂದಿಸಿ.",
+        fallback_floor: "0",
+        fallback_node: "newReception"
+      });
+      return;
+    }
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = "Searching...";
+
+    try {
+      const res = await fetch("/api/suggest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query })
+      });
+
+      if (!res.ok) throw new Error("Suggestion request failed");
+
+      const data = await res.json();
+      renderSuggestion(data);
+
+    } catch (error) {
+      renderSuggestion({
+        matched: false,
+        message_en: "Unable to connect to the server. Please try again.",
+        message_kn: "ಸರ್ವರ್ ಸಂಪರ್ಕ ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+        fallback_floor: "0",
+        fallback_node: "newReception"
+      });
+
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = window.t("findDeptBtn");
+    }
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    submitConcern(input.value);
+  });
+
+  document.querySelectorAll(".example-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const query = btn.dataset.query || btn.textContent.trim();
+      input.value = query;
+      submitConcern(query);
+    });
+  });
+
+  document.querySelectorAll(".dept-quick-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      goToNavigation(btn.dataset.floor, btn.dataset.node);
+    });
+  });
+
+  function updateDirectoryLanguage() {
+    const isKn = window.currentLang === "kn";
+
+    document.querySelectorAll(".dir-floor-name").forEach((el) => {
+      const floor = FLOORS_META[el.dataset.floorId];
+      if (floor) el.textContent = isKn ? floor.name_kn : floor.name_en;
+    });
+
+    document.querySelectorAll(".dir-floor-sub").forEach((el) => {
+      const floor = FLOORS_META[el.dataset.floorId];
+      if (floor) el.textContent = isKn ? floor.subtitle_kn : floor.subtitle_en;
+    });
+
+    document.querySelectorAll(".dept-quick-btn").forEach((btn) => {
+      btn.textContent = isKn ? btn.dataset.kn : btn.dataset.en;
+    });
+
+    if (lastSuggestion) renderSuggestion(lastSuggestion);
+  }
+
+  window.addEventListener("dh:langchange", updateDirectoryLanguage);
+  document.addEventListener("DOMContentLoaded", updateDirectoryLanguage);
+
+  // Collapsible healthcare section
+  window.toggleHealthcare = function () {
+    const content = document.getElementById("healthcareContent");
+    const toggle = document.getElementById("healthcareToggle");
+    if (!content || !toggle) return;
+    const isOpen = content.classList.toggle("open");
+    toggle.textContent = isOpen ? "▲" : "▼";
+    toggle.style.transform = isOpen ? "rotate(180deg)" : "rotate(0deg)";
+  };
+})();
+</script>
+{% endblock %}

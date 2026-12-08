@@ -1,0 +1,9 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+cert.pem
+key.pem
+rootCA.pem
+rootCA-key.pem
+.env
