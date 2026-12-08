@@ -67,12 +67,13 @@
   {% endfor %}
 </div>
 
-<!-- Main Workspace: Step-by-Step Directions LEFT, Compass + Map RIGHT -->
+<!-- Main Workspace: Steps LEFT | Map MIDDLE | Compass RIGHT (ordered by CSS) -->
 <div class="nav-workspace">
-  <!-- RIGHT: LIVE COMPASS & FLOOR MAP -->
-  <div class="right-column">
-    <!-- Live Phone Compass Card -->
-    <section class="card compass-card">
+  <!-- Compass panel wrapped below -->
+    <!-- RIGHT: LIVE PHONE COMPASS & DIRECTION GUIDANCE -->
+    <section class="compass-panel">
+      <!-- Live Phone Compass Card -->
+      <section class="card compass-card">
       <h2 class="card-title" data-i18n="compassTitle">Live Phone Compass & Direction Guidance</h2>
       <p class="muted" style="font-size: 0.86rem; margin-top: 0;" data-i18n="compassSub">Helps you face the right direction along the active route segment.</p>
       <div id="posModeBadge" style="font-size: 0.78rem; font-weight: 700; color: #0d5db8; margin-bottom: 10px;" data-i18n="posBadgeLabel">Mode: Compass Facing-Direction Guidance (Not Confirmed Position Tracking)</div>
@@ -102,11 +103,7 @@
         <label><span data-i18n="compassSimLabel">Desktop / Demo Compass Tester (when phone sensor unavailable)</span><strong id="simHeadingValue">0°</strong></label>
         <input type="range" id="simHeadingSlider" min="0" max="359" value="0">
       </div>
-      <div class="disclaimer-note" style="margin-top: 12px;">
-        <strong data-i18n="compassLimitationTitle">Compass Accuracy & Indoor Positioning Note</strong>
-        <p style="margin: 4px 0 8px;" data-i18n="compassLimitationBody">A phone compass measures which way your phone is facing — it does NOT track your exact indoor position...</p>
-        <button type="button" id="simOffRouteBtn" class="btn btn-secondary" style="padding: 7px 11px; font-size: 0.82rem;" disabled data-i18n="simOffRouteBtn">Simulate BLE Off-Route Test</button>
-      </div>
+    </section>
     </section>
 
     <!-- FLOOR MAP -->
@@ -143,7 +140,7 @@
         <ul id="archNotesList"></ul>
       </div>
     </section>
-  </div>
+
 
   <!-- LEFT: STEP-BY-STEP WALKING DIRECTIONS -->
   <section class="steps-panel">

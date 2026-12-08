@@ -123,9 +123,13 @@ window.CompassController = (function () {
     simulatedMode = false;
     permissionDenied = false;
 
+    // Laptop / desktop has no phone compass sensor — fall back to the demo tester
+    // slider so the compass still works on a laptop. Enter simulated mode silently
+    // (no error banner); the user moves the Demo Compass Tester slider to drive it.
     if (!("DeviceOrientationEvent" in window)) {
-      sensorSupported = false;
-      updateUI(window.t("compassUnsupported"));
+      simulatedMode = true;
+      sensorActive = true;
+      updateUI();
       return;
     }
 

@@ -54,6 +54,7 @@ window.I18N_STRINGS = {
     prevStepBtn: "Previous Step",
     nextStepBtn: "Next Step",
     switchFloorBtn: "Switch to",
+    transferBackBtn: "Return to Source",
     archNotesTitle: "Floor Architecture & Verification Notes",
     // Compass
     compassTitle: "Live Phone Compass & Direction Guidance",
@@ -157,6 +158,7 @@ window.I18N_STRINGS = {
     prevStepBtn: "ಹಿಂದಿನ ಹಂತ",
     nextStepBtn: "ಮುಂದಿನ ಹಂತ",
     switchFloorBtn: "ಬದಲಾಯಿಸಿ:",
+    transferBackBtn: "ಮೂಲಕ್ಕೆ ಹಿಂತಿರುಗಿ",
     archNotesTitle: "ಮಹಡಿ ವಿನ್ಯಾಸ ಮತ್ತು ದೃಢೀಕರಣ ಸೂಚನೆಗಳು",
     // Compass
     compassTitle: "ಲೈವ್ ಫೋನ್ ದಿಕ್ಸೂಚಿ ಮತ್ತು ದಿಕ್ಕು ಮಾರ್ಗದರ್ಶನ",

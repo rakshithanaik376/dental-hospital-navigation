@@ -500,37 +500,42 @@ a {
   align-items: start;
 }
 
-/* Directions panel (steps card) sits in first grid column -> left side */
+/* Three-column nav workspace: Steps LEFT, Map MIDDLE, Compass RIGHT (narrower) */
+.nav-workspace {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2.3fr) minmax(210px, 0.5fr);
+  gap: 12px;
+  align-items: start;
+}
+
+/* Directions panel (steps card) -> LEFT */
 .steps-panel {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-/* Right column: Compass card on top, Floor map below it */
-.right-column {
+/* Compass panel -> RIGHT (standalone column) */
+.compass-panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
-/* Visually swap: steps panel LEFT, right column (compass + map) RIGHT */
+/* Visually order columns: steps LEFT (1), map MIDDLE (2), compass RIGHT (3) */
 .nav-workspace > .steps-panel {
   order: 1;
 }
-.nav-workspace > .right-column {
+.nav-workspace > .map-wrapper {
   order: 2;
 }
-
-/* Let the map fill the remaining height of the right column */
-.nav-workspace .map-wrapper {
-  flex: 1 1 auto;
-  min-height: 0;
+.nav-workspace > .compass-panel {
+  order: 3;
 }
 
-/* Right-column compass card keeps its own width */
-.nav-workspace .right-column .compass-card {
-  width: 100%;
+/* Let the map fill the middle column height */
+.nav-workspace .map-wrapper {
+  min-height: 0;
 }
 
 @media (max-width: 980px) {

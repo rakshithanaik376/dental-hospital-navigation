@@ -480,13 +480,25 @@
             <strong>${window.currentLang === "kn" ? "ಮಹಡಿ ಬದಲಾವಣೆ:" : "Floor-to-Floor Transfer:"}</strong>
             <span>${msg}</span>
           </div>
-          <button type="button" class="btn btn-primary" id="switchTargetFloorBtn">
-            ${window.t("switchFloorBtn")} ${targetLabel}
-          </button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-primary" id="switchTargetFloorBtn">
+              ${window.t("switchFloorBtn")} ${targetLabel}
+            </button>
+            <button type="button" class="btn btn-secondary" id="switchBackSourceBtn">
+              ${window.t("transferBackBtn")}
+            </button>
+          </div>
         `;
         document
           .getElementById("switchTargetFloorBtn")
           .addEventListener("click", () => switchFloorView(firstT.to_floor));
+        document
+          .getElementById("switchBackSourceBtn")
+          .addEventListener("click", () => {
+            // Calculate and draw a proper return route back to the original start,
+            // not just switch the floor view.
+            returnRouteHandler();
+          });
       } else {
         transferBox.style.display = "none";
       }
